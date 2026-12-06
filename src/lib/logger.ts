@@ -1,0 +1,31 @@
+type Level = 'debug' | 'info' | 'warn' | 'error';
+
+export interface LogContext {
+  [key: string]: unknown;
+}
+
+function write(level: Level, message: string, context?: LogContext) {
+  const entry = {
+    level,
+    message,
+    timestamp: new Date().toISOString(),
+    ...(context ?? {}),
+  };
+  const line = JSON.stringify(entry);
+  if (level === 'error') {
+    console.error(line);
+    return;
+  }
+  if (level === 'warn') {
+    console.warn(line);
+    return;
+  }
+  console.log(line);
+}
+
+export const logger = {
+  debug: (message: string, context?: LogContext) => write('debug', message, context),
+  info: (message: string, context?: LogContext) => write('info', message, context),
+  warn: (message: string, context?: LogContext) => write('warn', message, context),
+  error: (message: string, context?: LogContext) => write('error', message, context),
+};

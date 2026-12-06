@@ -1,9 +1,12 @@
-import { Hono } from 'hono'
+import { createApp } from './app';
+import { config } from './config';
 
-const app = new Hono()
+const app = createApp();
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
+Bun.serve({
+  port: config.port,
+  fetch: app.fetch,
+});
 
-export default app
+console.log(`Server is running on http://localhost:${config.port}`);
+export default app;
