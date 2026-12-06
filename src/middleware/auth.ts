@@ -17,7 +17,7 @@ export const authMiddleware = async (
   if (!payload) {
     return failure(c, 401, 'TOKEN_INVALID', 'Invalid or expired token');
   }
-  const user = db.getUserById(payload.sub);
+  const user = await db.getUserById(payload.sub);
   if (!user) {
     return failure(c, 401, 'TOKEN_INVALID', 'Token owner no longer exists');
   }

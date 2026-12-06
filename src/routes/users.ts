@@ -13,7 +13,7 @@ userRoutes.get('/me', authMiddleware, async (c) => {
   if (!user) {
     return failure(c, 401, 'UNAUTHORIZED', 'Missing bearer token');
   }
-  const full = db.getUserById(user.id);
+  const full = await db.getUserById(user.id);
   if (!full) {
     return failure(c, 401, 'UNAUTHORIZED', 'User no longer exists');
   }
@@ -22,7 +22,7 @@ userRoutes.get('/me', authMiddleware, async (c) => {
 
 userRoutes.get('/:id', async (c) => {
   const id = Number(c.req.param('id'));
-  const user = db.getUserById(id);
+  const user = await db.getUserById(id);
   if (!user) {
     return failure(c, 404, 'USER_NOT_FOUND', 'User not found');
   }
@@ -46,7 +46,7 @@ userRoutes.patch(
     const body = c.req.valid('json');
     const name = body.name ?? user.name;
     const email = body.email ?? user.email;
-    const updated = db.updateUser(user.id, name, email);
+    const updated = await db.updateUser(user.id, name, email);
     if (!updated) {
       return failure(c, 404, 'USER_NOT_FOUND', 'User not found');
     }
@@ -59,7 +59,7 @@ userRoutes.delete('/me', authMiddleware, async (c) => {
   if (!user) {
     return failure(c, 401, 'UNAUTHORIZED', 'Missing bearer token');
   }
-  db.deleteTodosByUser(user.id);
-  db.deleteUser(user.id);
+  await db.deleteTodosByUser(user.id);
+  await db.deleteUser(user.id);
   return success(c, { message: 'Account deleted successfully' });
 });

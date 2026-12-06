@@ -25,10 +25,34 @@ cp .env.example .env
 | ---------------- | ------------------ | ---------------------------------------------- |
 | `NODE_ENV`       | `development`      | `development` \| `production` \| `test`       |
 | `PORT`           | `3000`             | HTTP port                                      |
-| `DATABASE_FILE` | `./data/app.db`    | SQLite database file path                     |
+| `DATABASE_FILE` | `./data/app.db`    | SQLite database file path (SQLite mode)       |
+| `DB_TYPE`        | `sqlite`           | `sqlite` \| `mysql`                           |
+| `MYSQL_HOST`     | `localhost`        | MySQL host (MySQL mode)                        |
+| `MYSQL_PORT`     | `3306`             | MySQL port (MySQL mode)                        |
+| `MYSQL_USER`     | `root`             | MySQL user (MySQL mode)                        |
+| `MYSQL_PASSWORD` | ``                 | MySQL password (MySQL mode)                    |
+| `MYSQL_DATABASE` | `app`              | MySQL database name (MySQL mode)              |
 | `JWT_SECRET`     | —                  | **Required.** Min 32 chars. Signs auth tokens |
 | `JWT_EXPIRES_IN` | `7d`               | Token lifetime (e.g. `7d`, `12h`, `30m`)       |
 | `CORS_ORIGIN`    | `*`                | Allowed origin(s)                              |
+
+## Database
+
+The backend supports two database backends, selected via `DB_TYPE`:
+
+- **`sqlite`** (default) — file-based SQLite via Bun's native `bun:sqlite`. Schema is created automatically on boot from `DATABASE_FILE`.
+- **`mysql`** — MySQL / MariaDB via Bun's native `Bun.SQL` client (`mysql://user:password@host:port/database`). Schema is created automatically on boot.
+
+### MySQL
+
+```env
+DB_TYPE=mysql
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=your-password
+MYSQL_DATABASE=app
+```
 
 ## Scripts
 

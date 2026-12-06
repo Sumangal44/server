@@ -19,12 +19,12 @@ authRoutes.post(
   }),
   async (c) => {
     const body = c.req.valid('json');
-    const existing = db.getUserByEmail(body.email);
+    const existing = await db.getUserByEmail(body.email);
     if (existing) {
       return failure(c, 409, 'EMAIL_ALREADY_IN_USE', 'An account with this email already exists');
     }
     const passwordHash = await hashPassword(body.password);
-    const user = db.createUser(body.name, body.email, passwordHash);
+    const user = await db.createUser(body.name, body.email, passwordHash);
     const accessToken = await createAccessToken(user.id, user.email, user.tokenVersion);
     return success(c, { user: toPublicUser(user), token: accessToken.token }, 201);
   },
@@ -40,7 +40,7 @@ authRoutes.post(
   }),
   async (c) => {
     const body = c.req.valid('json');
-    const user = db.getUserByEmail(body.email);
+    const user = await db.getUserByEmail(body.email);
     if (!user) {
       return failure(c, 401, 'INVALID_CREDENTIALS', 'Invalid email or password');
     }
@@ -58,7 +58,7 @@ authRoutes.post('/logout', authMiddleware, async (c) => {
   if (!user) {
     return failure(c, 401, 'UNAUTHORIZED', 'Missing bearer token');
   }
-  db.updateUserTokenVersion(user.id, user.tokenVersion + 1);
+  await db.updateUserTokenVersion(user.id, user.tokenVersion + 1);
   return success(c, { message: 'Logged out successfully' });
 });
 
@@ -67,7 +67,7 @@ authRoutes.get('/me', authMiddleware, async (c) => {
   if (!user) {
     return failure(c, 401, 'UNAUTHORIZED', 'Missing bearer token');
   }
-  const full = db.getUserById(user.id);
+  const full = await db.getUserById(user.id);
   if (!full) {
     return failure(c, 401, 'UNAUTHORIZED', 'User no longer exists');
   }

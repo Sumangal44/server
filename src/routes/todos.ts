@@ -13,7 +13,7 @@ todoRoutes.get('/', authMiddleware, async (c) => {
   if (!user) {
     return failure(c, 401, 'UNAUTHORIZED', 'Missing bearer token');
   }
-  const todos = db.getTodosByUser(user.id);
+  const todos = await db.getTodosByUser(user.id);
   return success(c, todos);
 });
 
@@ -32,7 +32,7 @@ todoRoutes.post(
       return failure(c, 401, 'UNAUTHORIZED', 'Missing bearer token');
     }
     const body = c.req.valid('json');
-    const todo = db.createTodo(user.id, body.title);
+    const todo = await db.createTodo(user.id, body.title);
     return success(c, todo, 201);
   },
 );
@@ -53,11 +53,11 @@ todoRoutes.patch(
     }
     const todoId = Number(c.req.param('id'));
     const body = c.req.valid('json');
-    const existing = db.getTodoById(todoId, user.id);
+    const existing = await db.getTodoById(todoId, user.id);
     if (!existing) {
       return failure(c, 404, 'TODO_NOT_FOUND', 'Todo not found');
     }
-    const updated = db.updateTodo(
+    const updated = await db.updateTodo(
       todoId,
       user.id,
       body.title ?? existing.title,
@@ -76,11 +76,11 @@ todoRoutes.delete('/:id', authMiddleware, async (c) => {
     return failure(c, 401, 'UNAUTHORIZED', 'Missing bearer token');
   }
   const todoId = Number(c.req.param('id'));
-  const existing = db.getTodoById(todoId, user.id);
+  const existing = await db.getTodoById(todoId, user.id);
   if (!existing) {
     return failure(c, 404, 'TODO_NOT_FOUND', 'Todo not found');
   }
-  const deleted = db.deleteTodo(todoId, user.id);
+  const deleted = await db.deleteTodo(todoId, user.id);
   if (!deleted) {
     return failure(c, 404, 'TODO_NOT_FOUND', 'Todo not found');
   }
